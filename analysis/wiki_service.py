@@ -16,6 +16,12 @@ def _clean_snippet(raw: str) -> str:
     return html.unescape(re.sub(r"\s+", " ", no_tags)).strip()
 
 
+def _wiki_get(url: str, params: dict | None = None) -> requests.Response:
+    with requests.Session() as session:
+        session.trust_env = False
+        return session.get(url, params=params, headers=WIKI_HEADERS, timeout=(3, 5))
+
+
 def fetch_wikipedia_summary(topic: str, skip_network: bool = False) -> dict | None:
     """
     Fetches an authoritative summary and canonical link from Wikipedia's REST API,
@@ -32,7 +38,7 @@ def fetch_wikipedia_summary(topic: str, skip_network: bool = False) -> dict | No
 
     url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{quote(clean_topic.replace(' ', '_'), safe='')}"
     try:
-        resp = requests.get(url, headers=WIKI_HEADERS, timeout=(3, 5))
+        resp = _wiki_get(url)
         if resp.status_code != 200:
             return None
         data = resp.json()
@@ -60,7 +66,7 @@ def search_wikipedia_cyber(query: str, limit: int = 6, skip_network: bool = Fals
         return []
 
     try:
-        resp = requests.get(
+        resp = _wiki_get(
             "https://en.wikipedia.org/w/api.php",
             params={
                 "action": "query",
@@ -70,8 +76,6 @@ def search_wikipedia_cyber(query: str, limit: int = 6, skip_network: bool = Fals
                 "srprop": "snippet|timestamp",
                 "format": "json",
             },
-            headers=WIKI_HEADERS,
-            timeout=(3, 5),
         )
         if resp.status_code != 200:
             return []
@@ -104,7 +108,7 @@ def fetch_wikipedia_cyber_news(force_refresh: bool = False, skip_network: bool =
         return _news_wiki_cache["items"]
 
     try:
-        resp = requests.get(
+        resp = _wiki_get(
             "https://en.wikipedia.org/w/api.php",
             params={
                 "action": "query",
@@ -114,8 +118,6 @@ def fetch_wikipedia_cyber_news(force_refresh: bool = False, skip_network: bool =
                 "srprop": "snippet|timestamp",
                 "format": "json",
             },
-            headers=WIKI_HEADERS,
-            timeout=(3, 5),
         )
         if resp.status_code != 200:
             return []

@@ -1,13 +1,17 @@
 from collections import deque
 from datetime import datetime, timezone
+from functools import wraps
 from threading import Lock
+import time
 import uuid
 
 import requests
+from requests.adapters import HTTPAdapter
 from flask import Flask, Response, jsonify, render_template, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
-from analysis.ssrf_guard import SSRFError, validate_and_normalize_url
+from analysis.ssrf_guard import SSRFError, build_pinned_url, validate_and_normalize_url
 from analysis.url_analyzer import analyze_url
 from analysis.tls_analyzer import analyze_tls
 from analysis.header_analyzer import analyze_headers
@@ -27,12 +31,85 @@ from analysis.hardening_service import audit_password_strength, decode_link_anat
 
 app = Flask(__name__)
 app.config.from_object(Config)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 MAX_HISTORY_ITEMS = 10
 MAX_QR_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_PDF_BYTES = 10 * 1024 * 1024
 _history_lock = Lock()
 _scan_history: deque[dict] = deque(maxlen=MAX_HISTORY_ITEMS)
+
+
+class SlidingWindowRateLimiter:
+    """Thread-safe per-process sliding-window rate limiter keyed by bucket and client IP."""
+
+    def __init__(self) -> None:
+        self._lock = Lock()
+        self._hits: dict[tuple[str, str], deque[float]] = {}
+
+    def check(self, bucket: str, client_ip: str, limit: int, window_seconds: int) -> tuple[bool, int]:
+        now = time.monotonic()
+        cutoff = now - window_seconds
+        key = (bucket, client_ip)
+        with self._lock:
+            q = self._hits.setdefault(key, deque())
+            while q and q[0] <= cutoff:
+                q.popleft()
+            if len(q) >= limit:
+                retry_after = max(1, int(q[0] + window_seconds - now) + 1)
+                return False, retry_after
+            q.append(now)
+            return True, 0
+
+    def reset(self) -> None:
+        with self._lock:
+            self._hits.clear()
+
+
+_rate_limiter = SlidingWindowRateLimiter()
+
+
+def rate_limit(tier: str = "heavy"):
+    """Enforces per-IP sliding-window rate limits on public scanning endpoints."""
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            enabled = app.config.get("RATE_LIMIT_ENABLED", True)
+            if enabled and (not app.testing or app.config.get("TEST_RATE_LIMIT", False)):
+                limit = (
+                    app.config.get("RATE_LIMIT_HEAVY_MAX", 20)
+                    if tier == "heavy"
+                    else app.config.get("RATE_LIMIT_LIGHT_MAX", 40)
+                )
+                window = app.config.get("RATE_LIMIT_WINDOW_SECONDS", 60)
+                client_ip = request.remote_addr or "127.0.0.1"
+                allowed, retry_after = _rate_limiter.check(tier, client_ip, limit, window)
+                if not allowed:
+                    resp = jsonify({"error": f"Rate limit exceeded. Try again in {retry_after}s."})
+                    resp.status_code = 429
+                    resp.headers["Retry-After"] = str(retry_after)
+                    return resp
+            return fn(*args, **kwargs)
+        return wrapper
+    return decorator
+
+
+class PinnedIPAdapter(HTTPAdapter):
+    """
+    HTTPAdapter that pins TLS SNI and certificate hostname validation to the
+    original validated domain while the TCP socket connects to the pinned IP.
+    """
+
+    def __init__(self, server_hostname: str, **kwargs):
+        self.server_hostname = server_hostname
+        super().__init__(**kwargs)
+
+    def build_connection_pool_key_attributes(self, request, verify, cert=None):
+        host_params, pool_kwargs = super().build_connection_pool_key_attributes(request, verify, cert)
+        if host_params.get("scheme") == "https":
+            pool_kwargs["server_hostname"] = self.server_hostname
+            pool_kwargs["assert_hostname"] = self.server_hostname
+        return host_params, pool_kwargs
 
 
 def _record_history(scan_type: str, label: str, result: dict) -> dict:
@@ -55,25 +132,42 @@ def _record_history(scan_type: str, label: str, result: dict) -> dict:
 
 def safe_fetch(url: str) -> tuple[requests.Response, str, str, int]:
     """
-    Performs a controlled HTTP GET with per-hop SSRF validation,
-    strict timeouts, and a response size cap.
+    Performs a controlled HTTP GET with per-hop SSRF validation, IP pinning,
+    disabled environment proxies, strict timeouts + wall-clock deadline, and size caps.
     """
-    with requests.Session() as session:
-        session.headers.update({"User-Agent": app.config["USER_AGENT"]})
+    current_url = url
+    redirects = 0
+    deadline = time.monotonic() + app.config.get("MAX_FETCH_SECONDS", 15)
+    connect_timeout, read_timeout = app.config["REQUEST_TIMEOUT"]
+    max_decompressed = app.config["MAX_RESPONSE_BYTES"]
+    max_compressed = app.config.get("MAX_COMPRESSED_BYTES", max_decompressed * 2)
 
-        current_url = url
-        redirects = 0
+    for _ in range(app.config["MAX_REDIRECTS"] + 1):
+        if time.monotonic() > deadline:
+            raise requests.exceptions.Timeout("Target website exceeded total fetch deadline.")
 
-        for _ in range(app.config["MAX_REDIRECTS"] + 1):
-            normalized_url, resolved_ip = validate_and_normalize_url(
-                current_url,
-                app.config["ALLOWED_SCHEMES"],
-                app.config["ALLOWED_PORTS"],
-            )
+        normalized_url, resolved_ip = validate_and_normalize_url(
+            current_url,
+            app.config["ALLOWED_SCHEMES"],
+            app.config["ALLOWED_PORTS"],
+            allow_nat64=app.config.get("ALLOW_NAT64", False),
+        )
+        pinned_url, ascii_hostname, host_header = build_pinned_url(normalized_url, resolved_ip)
+
+        remaining = max(0.5, deadline - time.monotonic())
+        hop_timeout = (min(connect_timeout, remaining), min(read_timeout, remaining))
+
+        with requests.Session() as session:
+            session.trust_env = False
+            session.mount("https://", PinnedIPAdapter(ascii_hostname))
+            session.headers.update({
+                "User-Agent": app.config["USER_AGENT"],
+                "Host": host_header,
+            })
 
             resp = session.get(
-                normalized_url,
-                timeout=app.config["REQUEST_TIMEOUT"],
+                pinned_url,
+                timeout=hop_timeout,
                 allow_redirects=False,
                 stream=True,
             )
@@ -91,11 +185,16 @@ def safe_fetch(url: str) -> tuple[requests.Response, str, str, int]:
             total = 0
             try:
                 for chunk in resp.iter_content(chunk_size=8192):
+                    if time.monotonic() > deadline:
+                        raise requests.exceptions.Timeout("Target website exceeded total fetch deadline.")
                     if chunk:
                         total += len(chunk)
-                        if total > app.config["MAX_RESPONSE_BYTES"]:
+                        if total > max_decompressed:
                             break
                         chunks.append(chunk)
+                    raw_read = getattr(getattr(resp, "raw", None), "_fp_bytes_read", 0)
+                    if isinstance(raw_read, int) and raw_read > max_compressed:
+                        break
                 resp._content = b"".join(chunks)
             finally:
                 resp.close()
@@ -106,13 +205,8 @@ def safe_fetch(url: str) -> tuple[requests.Response, str, str, int]:
 
 
 def _run_url_pipeline(raw_url: str) -> dict:
-    """Validates, fetches, and runs all passive URL/TLS/HTTP/content analyzers."""
-    normalized_input, _ = validate_and_normalize_url(
-        raw_url,
-        app.config["ALLOWED_SCHEMES"],
-        app.config["ALLOWED_PORTS"],
-    )
-    response, final_url, resolved_ip, redirect_count = safe_fetch(normalized_input)
+    """Validates, fetches via pinned IP, and runs all passive URL/TLS/HTTP/content analyzers."""
+    response, final_url, resolved_ip, redirect_count = safe_fetch(raw_url)
 
     raw_cookies = []
     if hasattr(response.raw, "headers") and hasattr(response.raw.headers, "getlist"):
@@ -123,8 +217,8 @@ def _run_url_pipeline(raw_url: str) -> dict:
     content_type = response.headers.get("Content-Type", "")
     html_body = response.text if "text/html" in content_type.lower() else ""
 
-    url_report = analyze_url(normalized_input, final_url, redirect_count)
-    tls_report = analyze_tls(final_url) if not app.testing else {
+    url_report = analyze_url(final_url, final_url, redirect_count)
+    tls_report = analyze_tls(final_url, pinned_ip=resolved_ip) if not app.testing else {
         "enabled": url_report["is_https"],
         "protocol": "TLSv1.3" if url_report["is_https"] else None,
         "issuer": None,
@@ -155,7 +249,7 @@ def _run_url_pipeline(raw_url: str) -> dict:
 
     return {
         "target": {
-            "submitted_url": normalized_input,
+            "submitted_url": final_url,
             "final_url": final_url,
             "resolved_ip": resolved_ip,
             "status_code": response.status_code,
@@ -178,6 +272,7 @@ def index():
 
 
 @app.route("/api/analyze", methods=["POST"])
+@rate_limit("heavy")
 def api_analyze():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or "url" not in payload:
@@ -200,6 +295,7 @@ def api_analyze():
 
 
 @app.route("/api/compare", methods=["POST"])
+@rate_limit("heavy")
 def api_compare():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or not payload.get("url_a") or not payload.get("url_b"):
@@ -222,6 +318,7 @@ def api_compare():
 
 
 @app.route("/api/analyze-email", methods=["POST"])
+@rate_limit("light")
 def api_analyze_email():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
@@ -256,9 +353,11 @@ def api_qr_sample():
 
 
 @app.route("/api/scan-qr", methods=["POST"])
+@rate_limit("heavy")
 def api_scan_qr():
     raw_payload = None
     inspect_url = True
+    max_pixels = app.config.get("MAX_QR_IMAGE_PIXELS", 4_000_000)
 
     if "file" in request.files:
         uploaded = request.files["file"]
@@ -266,7 +365,7 @@ def api_scan_qr():
         if len(img_bytes) > MAX_QR_IMAGE_BYTES:
             return jsonify({"error": "QR image exceeds 5 MB size limit."}), 400
         try:
-            raw_payload = decode_qr_bytes(img_bytes)
+            raw_payload = decode_qr_bytes(img_bytes, max_pixels=max_pixels)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
         inspect_url = request.form.get("inspect_url", "true").lower() != "false"
@@ -274,7 +373,7 @@ def api_scan_qr():
         body = request.get_json(silent=True) or {}
         if body.get("sample"):
             sample_png = generate_sample_qr_png(body["sample"])
-            raw_payload = decode_qr_bytes(sample_png)
+            raw_payload = decode_qr_bytes(sample_png, max_pixels=max_pixels)
         elif body.get("payload"):
             raw_payload = str(body["payload"]).strip()
         inspect_url = bool(body.get("inspect_url", True))
@@ -304,6 +403,7 @@ def api_scan_qr():
 
 
 @app.route("/api/scan-text", methods=["POST"])
+@rate_limit("light")
 def api_scan_text():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or not str(payload.get("text", "")).strip():
@@ -348,6 +448,7 @@ def api_pdf_sample():
 
 
 @app.route("/api/scan-pdf", methods=["POST"])
+@rate_limit("heavy")
 def api_scan_pdf():
     pdf_bytes = None
     filename = "document.pdf"
@@ -393,6 +494,7 @@ def api_scan_pdf():
 
 
 @app.route("/api/export-report", methods=["POST"])
+@rate_limit("light")
 def api_export_report():
     """Generates a standalone downloadable HTML summary report from a scan result."""
     payload = request.get_json(silent=True)
@@ -498,6 +600,7 @@ def api_news():
 
 
 @app.route("/api/wiki-topic", methods=["GET"])
+@rate_limit("light")
 def api_wiki_topic():
     topic = request.args.get("topic", "").strip()
     if not topic:
@@ -509,6 +612,7 @@ def api_wiki_topic():
 
 
 @app.route("/api/wiki-search", methods=["GET"])
+@rate_limit("light")
 def api_wiki_search():
     query = request.args.get("q", "").strip()
     if not query:
@@ -523,6 +627,7 @@ def api_welfare():
 
 
 @app.route("/api/decode-link", methods=["POST"])
+@rate_limit("light")
 def api_decode_link():
     payload = request.get_json(silent=True) or {}
     try:
@@ -538,6 +643,7 @@ def api_hardening_headers():
 
 
 @app.route("/api/hardening/password-audit", methods=["POST"])
+@rate_limit("light")
 def api_password_audit():
     payload = request.get_json(silent=True) or {}
     try:

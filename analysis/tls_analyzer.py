@@ -4,9 +4,11 @@ import ssl
 from urllib.parse import urlparse
 
 
-def analyze_tls(final_url: str, timeout: float = 4.0) -> dict:
+def analyze_tls(final_url: str, pinned_ip: str | None = None, timeout: float = 4.0) -> dict:
     """
     Passively inspects the TLS handshake and leaf certificate for HTTPS targets.
+    Connects to pinned_ip when provided to prevent DNS-rebinding TOCTOU while
+    verifying the certificate against the target hostname via SNI.
     """
     parsed = urlparse(final_url)
     if parsed.scheme.lower() != "https":
@@ -19,14 +21,19 @@ def analyze_tls(final_url: str, timeout: float = 4.0) -> dict:
             "findings": [],
         }
 
-    hostname = (parsed.hostname or "").strip("[]")
+    hostname = (parsed.hostname or "").strip("[]").rstrip(".")
+    try:
+        server_hostname = hostname.encode("idna").decode("ascii")
+    except UnicodeError:
+        server_hostname = hostname
+    connect_target = pinned_ip.strip("[]") if pinned_ip else server_hostname
     port = parsed.port or 443
     findings = []
 
     ctx = ssl.create_default_context()
     try:
-        with socket.create_connection((hostname, port), timeout=timeout) as sock:
-            with ctx.wrap_socket(sock, server_hostname=hostname) as ssock:
+        with socket.create_connection((connect_target, port), timeout=timeout) as sock:
+            with ctx.wrap_socket(sock, server_hostname=server_hostname) as ssock:
                 protocol = ssock.version()
                 cert = ssock.getpeercert()
     except ssl.SSLCertVerificationError as exc:

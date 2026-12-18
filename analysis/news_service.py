@@ -139,17 +139,19 @@ def get_cyber_news(force_refresh: bool = False, skip_network: bool = False) -> d
             live_items = _news_cache["items"]
         else:
             fetched: list[dict] = []
-            for src in RSS_SOURCES:
-                try:
-                    resp = requests.get(
-                        src["url"],
-                        timeout=(3, 5),
-                        headers={"User-Agent": "VEIL-News-Reader/1.0"},
-                    )
-                    if resp.status_code == 200 and resp.text:
-                        fetched.extend(_parse_rss_xml(resp.text, src["name"], src["category"]))
-                except Exception:
-                    continue
+            with requests.Session() as session:
+                session.trust_env = False
+                for src in RSS_SOURCES:
+                    try:
+                        resp = session.get(
+                            src["url"],
+                            timeout=(3, 5),
+                            headers={"User-Agent": "VEIL-News-Reader/1.0"},
+                        )
+                        if resp.status_code == 200 and resp.text:
+                            fetched.extend(_parse_rss_xml(resp.text, src["name"], src["category"]))
+                    except Exception:
+                        continue
             if fetched:
                 _news_cache["items"] = fetched[:12]
                 _news_cache["fetched_at"] = now

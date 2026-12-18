@@ -14,12 +14,22 @@ URL_SHORTENERS = {
 }
 
 
-def decode_qr_bytes(image_bytes: bytes) -> str:
-    """Decodes the first QR / barcode payload from raw image bytes."""
+def decode_qr_bytes(image_bytes: bytes, max_pixels: int = 4_000_000) -> str:
+    """Decodes the first QR / barcode payload from raw image bytes safely."""
     if not image_bytes:
         raise ValueError("Uploaded image is empty.")
     try:
-        img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        with Image.open(io.BytesIO(image_bytes)) as opened:
+            width, height = opened.size
+            if width <= 0 or height <= 0 or (width * height) > max_pixels:
+                raise ValueError(
+                    f"Image dimensions ({width}x{height}) exceed the maximum allowed {max_pixels:,} pixels."
+                )
+            img = opened.convert("RGB")
+    except ValueError:
+        raise
+    except Image.DecompressionBombError as exc:
+        raise ValueError(f"Image exceeds the maximum allowed {max_pixels:,} pixels.") from exc
     except Exception as exc:
         raise ValueError("Could not read image file. Upload a valid PNG, JPG, or WEBP image.") from exc
 
