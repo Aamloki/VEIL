@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEIL — Look beyond the surface.</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- ================================================================ -->
+    <!-- LEFT VERTICAL SIDEBAR NAVIGATION                                 -->
+    <!-- ================================================================ -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <!-- Custom VEIL Geometric Shield-Prism Logo -->
+        <div class="veil-logo" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none">
+            <defs>
+              <linearGradient id="veilGrad" x1="6" y1="6" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="var(--mint)"/>
+                <stop offset="55%" stop-color="var(--accent)"/>
+                <stop offset="100%" stop-color="var(--accent-2)"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="40" height="40" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+            <path d="M11 13L22 33L33 13" stroke="url(#veilGrad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15.5 14.5L22 26L28.5 14.5" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+            <path d="M10 19.5C14 15.5 30 15.5 34 19.5" stroke="var(--mint)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.5 2.5" opacity="0.75"/>
+            <circle cx="22" cy="12" r="2.2" fill="var(--mint)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>VEIL</h1>
+          </div>
+          <p class="brand-tagline">Look beyond the surface.</p>
+          <p class="subtitle">Website Trust &amp; Security Intelligence</p>
+        </div>
+      </div>
+
+      <!-- Theme Switcher: Dark & Coffee -->
+      <div class="theme-switcher" role="group" aria-label="Color theme">
+        <button type="button" class="theme-btn active" data-theme-choice="dark">Dark</button>
+        <button type="button" class="theme-btn" data-theme-choice="coffee">Coffee</button>
+      </div>
+
+      <p class="nav-section-label">Scanners</p>
+      <nav class="side-nav">
+        <button type="button" class="nav-tab active" data-view="url-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>URL Analyzer</strong>
+            <small>Websites, TLS &amp; headers</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="email-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>Email Analyzer</strong>
+            <small>Phishing &amp; spoofing check</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="qr-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>QR Code Scanner</strong>
+            <small>Quishing &amp; payload check</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="pdf-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>PDF Scanner</strong>
+            <small>JS, links &amp; hidden objects</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="text-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>Text Scanner</strong>
+            <small>SMS scams, scripts &amp; keys</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="compare-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>Compare Sites</strong>
+            <small>Side-by-side trust score</small>
+          </span>
+        </button>
+
+        <p class="nav-section-label">Dev &amp; Welfare</p>
+
+        <button type="button" class="nav-tab" data-view="tools-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>Hardening Lab</strong>
+            <small>Link decoder, headers &amp; passwords</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="welfare-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9-9.5C1.5 7.5 4.5 4 8.2 4c2 0 3.3 1 3.8 2 .5-1 1.8-2 3.8-2C19.5 4 22.5 7.5 21 11.5 19 16.65 12 21 12 21z"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>Incident &amp; Welfare</strong>
+            <small>Playbooks, helplines &amp; checklists</small>
+          </span>
+        </button>
+
+        <p class="nav-section-label">Learn &amp; Briefings</p>
+
+        <button type="button" class="nav-tab" data-view="awareness-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>Cyber Awareness</strong>
+            <small>Attacks, terms &amp; threat quiz</small>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="news-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h5"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>Cyber News</strong>
+            <small>Global alerts &amp; advisories</small>
+          </span>
+        </button>
+
+        <p class="nav-section-label">Activity</p>
+
+        <button type="button" class="nav-tab" data-view="history-view">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </span>
+          <span class="nav-text">
+            <strong>Scan History</strong>
+            <small>Last 10 saved scans</small>
+          </span>
+          <span id="history-count-badge" class="nav-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="motto-pill">UNDERSTAND WHAT LIES BENEATH.</div>
+        <div class="footer-status">
+          <span class="status-dot"></span>
+          <span>SSRF-Protected Passive Engine</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================================================================ -->
+    <!-- MAIN WORKSPACE                                                   -->
+    <!-- ================================================================ -->
+    <main class="workspace">
+      <!-- WINDOW 1: URL ANALYZER -->
+      <section id="url-view" class="view-panel active">
+        <header class="page-header">
+          <div>
+            <h2>Website Trust &amp; Security Intelligence</h2>
+            <p class="muted">Look beyond the surface — inspect TLS certificates, security headers, cookies, HTML content, and technology signals.</p>
+          </div>
+          <div id="url-export-actions" class="export-actions" hidden>
+            <button type="button" id="download-url-report" class="btn-secondary">Download Summary (.html)</button>
+            <button type="button" id="print-url-report" class="btn-ghost">Print / Save PDF</button>
+          </div>
+        </header>
+
+        <div class="card search-card">
+          <form id="analyze-form" novalidate>
+            <label for="url-input" class="sr-only">Website URL</label>
+            <div class="input-row">
+              <input
+                type="url"
+                id="url-input"
+                name="url"
+                placeholder="Enter a website URL (e.g., https://github.com, https://example.com)"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" id="analyze-btn" class="btn-primary">Lift the Veil</button>
+            </div>
+            <div class="quick-samples">
+              <span class="muted">Try sample sites:</span>
+              <button type="button" class="sample-chip" data-url="https://github.com">github.com</button>
+              <button type="button" class="sample-chip" data-url="https://youtube.com">youtube.com</button>
+              <button type="button" class="sample-chip" data-url="https://wikipedia.org">wikipedia.org</button>
+              <button type="button" class="sample-chip" data-url="https://example.com">example.com</button>
+            </div>
+            <p id="form-error" class="error-banner" hidden></p>
+          </form>
+        </div>
+
+        <section id="loading-state" class="card loading-card" hidden>
+          <div class="spinner"></div>
+          <p>Validating target with SSRF guard, inspecting TLS certificate, HTTP headers, cookies, and page signals...</p>
+        </section>
+
+        <div id="url-empty-state" class="card empty-hero">
+          <div class="empty-hero-grid">
+            <div>
+              <span class="eyebrow-motto">UNDERSTAND WHAT LIES BENEATH.</span>
+              <h3>VEIL Passive Security Inspection</h3>
+              <p class="muted">
+                Every scan evaluates four independent pillars—<strong>Transport &amp; TLS</strong>,
+                <strong>Security Headers</strong>, <strong>Cookie Hygiene</strong>, and
+                <strong>URL &amp; Page Content</strong>—and lets you export a clean summary report.
+              </p>
+            </div>
+            <div class="mini-stat-row">
+              <div class="mini-stat"><span class="stat-k">4 Pillars</span><span class="stat-l">Weighted Trust Score</span></div>
+              <div class="mini-stat"><span class="stat-k">SSRF Safe</span><span class="stat-l">Per-Hop IP Guard</span></div>
+              <div class="mini-stat"><span class="stat-k">1-Click</span><span class="stat-l">Summary Export</span></div>
+            </div>
+          </div>
+        </div>
+
+        <section id="dashboard" hidden>
+          <div id="url-verdict-banner" class="verdict-banner"></div>
+
+          <div class="bento-top">
+            <div class="card score-card">
+              <div class="card-head-row">
+                <span class="muted">Overall Trust Score</span>
+                <span id="passed-badge" class="badge-ok">0 passed</span>
+              </div>
+              <div class="score-row">
+                <span id="trust-score" class="score-value">--</span>
+                <span id="grade-badge" class="grade-badge">-</span>
+              </div>
+              <p id="risk-level" class="risk-label"></p>
+              <div id="pillar-bars" class="pillar-bars"></div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-head-row">
+                <h3>Risk Distribution</h3>
+                <span class="muted" id="chart-total-label"></span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="url-risk-chart" width="210" height="210" aria-label="URL Risk Distribution Pie Chart"></canvas>
+                <div id="url-chart-legend" class="chart-legend"></div>
+              </div>
+            </div>
+
+            <div class="card summary-card">
+              <h3>Target &amp; TLS Summary</h3>
+              <dl class="kv-list">
+                <div><dt>Final URL</dt><dd id="final-url"></dd></div>
+                <div><dt>Resolved IP</dt><dd id="resolved-ip"></dd></div>
+                <div><dt>HTTP Status</dt><dd id="status-code"></dd></div>
+                <div><dt>Redirects</dt><dd id="redirect-count"></dd></div>
+                <div><dt>TLS Protocol</dt><dd id="tls-protocol"></dd></div>
+                <div><dt>Cert Issuer</dt><dd id="tls-issuer"></dd></div>
+                <div><dt>Cert Expiry</dt><dd id="tls-expiry"></dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="details-grid">
+            <div class="card">
+              <div class="card-head-row">
+                <h3>Security Findings &amp; Remediation</h3>
+                <div class="severity-pills" id="severity-counts"></div>
+              </div>
+              <div id="findings-list" class="findings-list"></div>
+            </div>
+
+            <div class="side-stack">
+              <div class="card">
+                <div class="card-head-row">
+                  <h3>Security Headers</h3>
+                  <span class="muted" id="headers-summary"></span>
+                </div>
+                <ul id="headers-list" class="compact-list"></ul>
+              </div>
+
+              <div class="card">
+                <div class="card-head-row">
+                  <h3>Cookies</h3>
+                  <span class="muted" id="cookies-summary"></span>
+                </div>
+                <div id="cookies-list" class="compact-list"></div>
+              </div>
+
+              <div class="card">
+                <h3>Page Content &amp; Technologies</h3>
+                <p class="muted" id="content-summary"></p>
+                <ul id="tech-list" class="chip-list"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- WINDOW 2: EMAIL ANALYZER -->
+      <section id="email-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>Email Phishing &amp; Spoofing Analyzer</h2>
+            <p class="muted">Inspect sender spoofing, Reply-To mismatches, SPF/DKIM/DMARC headers, social engineering lures, and embedded links.</p>
+          </div>
+          <div id="email-export-actions" class="export-actions" hidden>
+            <button type="button" id="download-email-report" class="btn-secondary">Download Summary (.html)</button>
+            <button type="button" id="print-email-report" class="btn-ghost">Print / Save PDF</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Email Details</h3>
+            <div class="sample-actions">
+              <button type="button" id="email-sample-phish" class="btn-secondary">Load Phishing Sample</button>
+              <button type="button" id="email-sample-safe" class="btn-secondary">Load Safe Sample</button>
+            </div>
+          </div>
+
+          <form id="email-form" class="email-form" novalidate>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="email-sender">From (Sender)</label>
+                <input type="text" id="email-sender" placeholder="PayPal Support <alert@paypa1-security.xyz>" />
+              </div>
+              <div class="field">
+                <label for="email-reply-to">Reply-To (Optional)</label>
+                <input type="text" id="email-reply-to" placeholder="verify@other-domain.top" />
+              </div>
+              <div class="field">
+                <label for="email-subject">Subject</label>
+                <input type="text" id="email-subject" placeholder="URGENT: Your account has been suspended" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="email-headers">Authentication / Raw Headers (Optional)</label>
+                <textarea id="email-headers" rows="5" placeholder="Paste Authentication-Results, SPF, DKIM, or DMARC headers (e.g. spf=fail dkim=fail dmarc=fail)..."></textarea>
+              </div>
+              <div class="field">
+                <label for="email-body">Email Body (Plain Text or HTML)</label>
+                <textarea id="email-body" rows="5" placeholder="Paste the email message body here..."></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="email-analyze-btn" class="btn-primary">Analyze Email</button>
+              <button type="button" id="email-clear-btn" class="btn-ghost">Clear</button>
+            </div>
+            <p id="email-error" class="error-banner" hidden></p>
+          </form>
+        </div>
+
+        <section id="email-dashboard" hidden>
+          <div id="email-verdict-banner" class="verdict-banner"></div>
+
+          <div class="bento-top">
+            <div class="card score-card">
+              <span class="muted">Email Trust Score</span>
+              <div class="score-row">
+                <span id="email-trust-score" class="score-value">--</span>
+                <span id="email-grade-badge" class="grade-badge">-</span>
+              </div>
+              <p id="email-risk-level" class="risk-label"></p>
+              <div id="email-auth-badges" class="auth-badges"></div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-head-row">
+                <h3>Email Risk Distribution</h3>
+                <span class="muted" id="email-chart-total"></span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="email-risk-chart" width="210" height="210" aria-label="Email Risk Distribution Pie Chart"></canvas>
+                <div id="email-chart-legend" class="chart-legend"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Extracted Links (<span id="email-links-count">0</span>)</h3>
+              <div id="email-links-list" class="extracted-links"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h3>Email Threat Findings &amp; Remediation</h3>
+              <div class="severity-pills" id="email-severity-counts"></div>
+            </div>
+            <div id="email-findings-list" class="findings-list"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- WINDOW 3: QR CODE SCANNER -->
+      <section id="qr-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>QR Code &amp; Quishing Scanner</h2>
+            <p class="muted">UNDERSTAND WHAT LIES BENEATH — decode any QR image safely before opening it, detect payment/Wi-Fi traps, and inspect embedded URLs.</p>
+          </div>
+          <div id="qr-export-actions" class="export-actions" hidden>
+            <button type="button" id="download-qr-report" class="btn-secondary">Download Summary (.html)</button>
+            <button type="button" id="print-qr-report" class="btn-ghost">Print / Save PDF</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="qr-upload-grid">
+            <div id="qr-dropzone" class="qr-dropzone" tabindex="0">
+              <input type="file" id="qr-file-input" accept="image/*" hidden />
+              <strong>Upload or Drop a QR Code Image</strong>
+              <p class="muted">Supports PNG, JPG, WEBP — or paste a screenshot with Ctrl+V</p>
+              <div class="form-actions" style="justify-content: center; margin-top: 0.55rem;">
+                <button type="button" id="qr-choose-btn" class="btn-primary">Choose Image</button>
+                <button type="button" id="qr-camera-btn" class="btn-secondary">Scan With Camera</button>
+              </div>
+              <div class="quick-samples" style="justify-content: center;">
+                <span class="muted">Test samples:</span>
+                <button type="button" class="qr-sample-btn sample-chip" data-sample="safe">Safe QR (github.com)</button>
+                <button type="button" class="qr-sample-btn sample-chip" data-sample="quishing">Quishing QR</button>
+                <button type="button" class="qr-sample-btn sample-chip" data-sample="wifi">Wi-Fi QR</button>
+              </div>
+            </div>
+
+            <div id="qr-preview-box" class="qr-preview-box">
+              <img id="qr-preview-img" alt="QR preview" hidden />
+              <video id="qr-video" autoplay playsinline muted hidden></video>
+              <span id="qr-preview-placeholder" class="muted">QR preview will appear here</span>
+              <button type="button" id="qr-stop-cam-btn" class="btn-ghost" hidden>Stop Camera</button>
+            </div>
+          </div>
+          <p id="qr-error" class="error-banner" hidden></p>
+        </div>
+
+        <section id="qr-loading" class="card loading-card" hidden>
+          <div class="spinner"></div>
+          <p>Decoding QR image and inspecting destination security...</p>
+        </section>
+
+        <section id="qr-dashboard" hidden>
+          <div id="qr-verdict-banner" class="verdict-banner"></div>
+
+          <div class="bento-top">
+            <div class="card score-card">
+              <span class="muted">QR Safety Score</span>
+              <div class="score-row">
+                <span id="qr-trust-score" class="score-value">--</span>
+                <span id="qr-grade-badge" class="grade-badge">-</span>
+              </div>
+              <p id="qr-risk-level" class="risk-label"></p>
+              <dl class="kv-list">
+                <div><dt>Payload Type</dt><dd id="qr-payload-type"></dd></div>
+                <div><dt>Decoded Content</dt><dd id="qr-raw-payload"></dd></div>
+              </dl>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-head-row">
+                <h3>QR Risk Distribution</h3>
+                <span class="muted" id="qr-chart-total"></span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="qr-risk-chart" width="210" height="210" aria-label="QR Risk Distribution Pie Chart"></canvas>
+                <div id="qr-chart-legend" class="chart-legend"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Linked Website Inspection</h3>
+              <div id="qr-url-scan-summary" class="muted"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h3>QR Findings &amp; Remediation</h3>
+              <div class="severity-pills" id="qr-severity-counts"></div>
+            </div>
+            <div id="qr-findings-list" class="findings-list"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- WINDOW 4: PDF SCANNER -->
+      <section id="pdf-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>PDF Security &amp; Threat Scanner</h2>
+            <p class="muted">UNDERSTAND WHAT LIES BENEATH — inspect PDFs passively for embedded JavaScript, auto-open triggers, hidden attachments, phishing text, and embedded links.</p>
+          </div>
+          <div id="pdf-export-actions" class="export-actions" hidden>
+            <button type="button" id="download-pdf-report" class="btn-secondary">Download Summary (.html)</button>
+            <button type="button" id="print-pdf-report" class="btn-ghost">Print / Save PDF</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div id="pdf-dropzone" class="qr-dropzone" tabindex="0">
+            <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" hidden />
+            <strong>Upload or Drop a PDF Document</strong>
+            <p class="muted">Static structural inspection up to 10 MB — never executes scripts or opens external payloads</p>
+            <div class="form-actions" style="justify-content: center; margin-top: 0.55rem;">
+              <button type="button" id="pdf-choose-btn" class="btn-primary">Choose PDF File</button>
+            </div>
+            <div class="quick-samples" style="justify-content: center;">
+              <span class="muted">Test samples:</span>
+              <button type="button" class="pdf-sample-btn sample-chip" data-sample="safe">Safe Sample PDF</button>
+              <button type="button" class="pdf-sample-btn sample-chip" data-sample="suspicious">Suspicious PDF (JS + Link)</button>
+            </div>
+          </div>
+          <p id="pdf-error" class="error-banner" hidden></p>
+        </div>
+
+        <section id="pdf-loading" class="card loading-card" hidden>
+          <div class="spinner"></div>
+          <p>Inspecting PDF catalog, active objects, annotations, and embedded URLs...</p>
+        </section>
+
+        <section id="pdf-dashboard" hidden>
+          <div id="pdf-verdict-banner" class="verdict-banner"></div>
+
+          <div class="bento-top">
+            <div class="card score-card">
+              <span class="muted">PDF Trust Score</span>
+              <div class="score-row">
+                <span id="pdf-trust-score" class="score-value">--</span>
+                <span id="pdf-grade-badge" class="grade-badge">-</span>
+              </div>
+              <p id="pdf-risk-level" class="risk-label"></p>
+              <dl class="kv-list">
+                <div><dt>File</dt><dd id="pdf-filename"></dd></div>
+                <div><dt>Pages</dt><dd id="pdf-pages"></dd></div>
+                <div><dt>Size</dt><dd id="pdf-size"></dd></div>
+                <div><dt>Encrypted</dt><dd id="pdf-encrypted"></dd></div>
+              </dl>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-head-row">
+                <h3>PDF Risk Distribution</h3>
+                <span class="muted" id="pdf-chart-total"></span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="pdf-risk-chart" width="210" height="210" aria-label="PDF Risk Distribution Pie Chart"></canvas>
+                <div id="pdf-chart-legend" class="chart-legend"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Extracted Links (<span id="pdf-links-count">0</span>)</h3>
+              <div id="pdf-links-list" class="extracted-links"></div>
+              <div id="pdf-url-scan-summary" class="muted" style="margin-top: 0.65rem;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h3>PDF Findings &amp; Remediation</h3>
+              <div class="severity-pills" id="pdf-severity-counts"></div>
+            </div>
+            <div id="pdf-findings-list" class="findings-list"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- WINDOW 5: TEXT / MESSAGE SCANNER -->
+      <section id="text-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>Text, SMS &amp; Script Threat Scanner</h2>
+            <p class="muted">Paste any SMS, WhatsApp/DM message, or suspicious command snippet to detect scams, malicious links, obfuscated scripts, and leaked keys.</p>
+          </div>
+          <div id="text-export-actions" class="export-actions" hidden>
+            <button type="button" id="download-text-report" class="btn-secondary">Download Summary (.html)</button>
+            <button type="button" id="print-text-report" class="btn-ghost">Print / Save PDF</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Message or Text Input</h3>
+            <div class="sample-actions">
+              <button type="button" id="text-sample-scam" class="btn-secondary">Load SMS Scam Sample</button>
+              <button type="button" id="text-sample-script" class="btn-secondary">Load Suspicious Script</button>
+              <button type="button" id="text-sample-safe" class="btn-secondary">Load Safe Text</button>
+            </div>
+          </div>
+
+          <form id="text-form" class="email-form" novalidate>
+            <div class="field">
+              <label for="text-input">Paste Text, SMS, Chat Message, or Command Snippet</label>
+              <textarea id="text-input" rows="5" placeholder="Paste any suspicious SMS, WhatsApp forward, DM, or command snippet here..."></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" id="text-analyze-btn" class="btn-primary">Scan Text</button>
+              <button type="button" id="text-clear-btn" class="btn-ghost">Clear</button>
+            </div>
+            <p id="text-error" class="error-banner" hidden></p>
+          </form>
+        </div>
+
+        <section id="text-dashboard" hidden>
+          <div id="text-verdict-banner" class="verdict-banner"></div>
+
+          <div class="bento-top">
+            <div class="card score-card">
+              <span class="muted">Text Trust Score</span>
+              <div class="score-row">
+                <span id="text-trust-score" class="score-value">--</span>
+                <span id="text-grade-badge" class="grade-badge">-</span>
+              </div>
+              <p id="text-risk-level" class="risk-label"></p>
+              <dl class="kv-list">
+                <div><dt>Classification</dt><dd id="text-kind"></dd></div>
+                <div><dt>Length</dt><dd id="text-length"></dd></div>
+              </dl>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-head-row">
+                <h3>Text Risk Distribution</h3>
+                <span class="muted" id="text-chart-total"></span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="text-risk-chart" width="210" height="210" aria-label="Text Risk Distribution Pie Chart"></canvas>
+                <div id="text-chart-legend" class="chart-legend"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Extracted Links (<span id="text-links-count">0</span>)</h3>
+              <div id="text-links-list" class="extracted-links"></div>
+              <div id="text-url-scan-summary" class="muted" style="margin-top: 0.65rem;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h3>Text Findings &amp; Remediation</h3>
+              <div class="severity-pills" id="text-severity-counts"></div>
+            </div>
+            <div id="text-findings-list" class="findings-list"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- WINDOW 6: COMPARE SITES -->
+      <section id="compare-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>Side-by-Side Website Comparison</h2>
+            <p class="muted">Benchmark two websites head-to-head across Trust Score, TLS, headers, cookies, and content hygiene.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <form id="compare-form" novalidate>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="compare-url-a">Website A</label>
+                <input type="url" id="compare-url-a" placeholder="https://github.com" required />
+              </div>
+              <div class="field">
+                <label for="compare-url-b">Website B</label>
+                <input type="url" id="compare-url-b" placeholder="https://example.com" required />
+              </div>
+            </div>
+            <div class="form-actions" style="margin-top: 0.85rem;">
+              <button type="submit" id="compare-btn" class="btn-primary">Compare Websites</button>
+              <button type="button" id="compare-sample-btn" class="btn-secondary">Compare github.com vs example.com</button>
+            </div>
+            <p id="compare-error" class="error-banner" hidden></p>
+          </form>
+        </div>
+
+        <section id="compare-results" hidden>
+          <div id="compare-grid" class="compare-grid"></div>
+        </section>
+      </section>
+
+      <!-- WINDOW 5: HARDENING LAB -->
+      <section id="tools-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>Security Hardening Lab</h2>
+            <p class="muted">UNDERSTAND WHAT LIES BENEATH — dissect suspicious links offline, generate server security headers, and test password entropy.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-head-row">
+            <div>
+              <h3>Link Anatomy &amp; Trick Decoder (Zero-Network)</h3>
+              <p class="muted">Paste any suspicious link to reveal hidden userinfo spoofing (`@`), punycode (`xn--`), port tricks, and decoded parameters without visiting it.</p>
+            </div>
+            <button type="button" id="decode-sample-btn" class="btn-secondary">Load Trick URL Sample</button>
+          </div>
+          <div class="input-row">
+            <input type="text" id="decode-url-input" placeholder="e.g. https://paypal.com@xn--pypal-1qa.xyz:8443/login?next=http%3A%2F%2Fevil.top" />
+            <button type="button" id="decode-url-btn" class="btn-primary">Decode Link</button>
+          </div>
+          <div id="decode-output" class="decode-output" hidden></div>
+        </div>
+
+        <div class="tools-grid">
+          <div class="card">
+            <h3>HTTP Security Header Config Generator</h3>
+            <p class="muted" style="margin-bottom: 0.85rem;">
+              Choose your web stack to generate ready-to-paste security headers addressing common VEIL findings.
+            </p>
+            <div class="field" style="margin-bottom: 0.75rem;">
+              <label for="stack-select">Target Stack</label>
+              <select id="stack-select" class="select-input">
+                <option value="nginx">Nginx</option>
+                <option value="apache">Apache (.htaccess)</option>
+                <option value="flask">Python Flask (after_request)</option>
+                <option value="express">Node.js / Express Middleware</option>
+              </select>
+            </div>
+            <pre id="header-snippet" class="code-block"></pre>
+            <div class="form-actions" style="margin-top: 0.75rem;">
+              <button type="button" id="copy-snippet-btn" class="btn-secondary">Copy Snippet</button>
+              <span id="copy-status" class="muted"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Password Strength &amp; Entropy Auditor</h3>
+            <p class="muted" style="margin-bottom: 0.85rem;">
+              Analyzes pool &amp; Shannon entropy plus breached-pattern checks on the VEIL backend (never logged or stored).
+            </p>
+            <div class="field" style="margin-bottom: 0.75rem;">
+              <label for="pw-test-input">Test a Password or Passphrase</label>
+              <input type="text" id="pw-test-input" placeholder="Try a password or 4-word passphrase..." autocomplete="off" />
+            </div>
+            <div id="pw-meter-wrap" class="pw-meter-wrap">
+              <div class="bar-track"><div id="pw-bar-fill" class="bar-fill" style="width: 0%;"></div></div>
+              <div class="pw-stats">
+                <strong id="pw-label">Enter a password to evaluate</strong>
+                <span id="pw-entropy" class="muted">0 bits</span>
+              </div>
+              <ul id="pw-tips" class="pw-tips"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WINDOW 6: INCIDENT & WELFARE HUB -->
+      <section id="welfare-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>Cyber Welfare &amp; Incident Response Hub</h2>
+            <p class="muted">Practical emergency playbooks, official cybercrime reporting helplines, and a pre-launch security checklist for developers.</p>
+          </div>
+        </header>
+
+        <div class="welfare-grid">
+          <div class="card">
+            <h3>Emergency Playbooks — "What Should I Do Right Now?"</h3>
+            <div id="playbooks-list" class="playbooks-list"></div>
+          </div>
+
+          <div class="side-stack">
+            <div class="card">
+              <h3>Official Reporting &amp; Helplines</h3>
+              <div id="helplines-list" class="helplines-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head-row">
+                <h3>Developer Pre-Launch Checklist</h3>
+                <span id="dev-check-progress" class="badge-ok">0/0</span>
+              </div>
+              <div id="dev-checklist" class="dev-checklist"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WINDOW 7: CYBERSECURITY AWARENESS HUB -->
+      <section id="awareness-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>Cybersecurity Awareness &amp; Attack Guide</h2>
+            <p class="muted">UNDERSTAND WHAT LIES BENEATH — click any cyber attack or security term to open its full interactive guide.</p>
+          </div>
+          <input type="search" id="awareness-search" class="search-inline" placeholder="Filter attacks or terms (e.g., phishing, XSS, HSTS)..." />
+        </header>
+
+        <div class="awareness-grid">
+          <div class="card">
+            <h3>Common Cyber Attacks — Click to Read More</h3>
+            <div id="attacks-grid" class="attacks-grid"></div>
+          </div>
+
+          <div class="card">
+            <h3>Key Cybersecurity Terms — Click to Read More</h3>
+            <div id="glossary-list" class="glossary-list"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 0.15rem;">
+          <div class="card-head-row">
+            <div>
+              <h3>Wikipedia Cybersecurity Encyclopedia Lookup</h3>
+              <p class="muted">Search any cybersecurity topic, attack, or protocol directly on Wikipedia.</p>
+            </div>
+          </div>
+          <div class="input-row">
+            <input type="search" id="wiki-search-input" placeholder="Search Wikipedia (e.g., Ransomware, Zero Trust, SQL Injection, Passkey)..." />
+            <button type="button" id="wiki-search-btn" class="btn-primary">Search Wikipedia</button>
+          </div>
+          <div id="wiki-search-results" class="news-grid" style="margin-top: 0.85rem;" hidden></div>
+        </div>
+
+        <div class="card" style="margin-top: 0.15rem;">
+          <div class="card-head-row">
+            <div>
+              <h3>Spot the Threat — Interactive Practice</h3>
+              <p class="muted">Test your eye against real-world phishing and security scenarios.</p>
+            </div>
+            <span id="quiz-score-pill" class="badge-ok">Score: 0/0</span>
+          </div>
+          <div id="quiz-container" class="quiz-container"></div>
+        </div>
+      </section>
+
+      <!-- WINDOW 8: RECENT CYBER NEWS (BELOW CYBER AWARENESS) -->
+      <section id="news-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>Recent Global Cyber News &amp; Advisories</h2>
+            <p class="muted">Stay ahead of critical vulnerabilities, global scam campaigns, and official cybersecurity advisories.</p>
+          </div>
+          <div class="export-actions">
+            <span id="news-updated-label" class="muted" style="align-self: center;"></span>
+            <button type="button" id="refresh-news-btn" class="btn-secondary">Refresh Feeds</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <h3>Essential Global Briefings Everyone Should Know</h3>
+          <div id="essential-news-grid" class="news-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Wikipedia Cyber Incidents &amp; Threat Encyclopedia</h3>
+            <span id="wiki-news-count" class="badge-ok">0 Wikipedia articles</span>
+          </div>
+          <div id="wiki-news-grid" class="news-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Live Cybersecurity Advisories &amp; Threat Feed</h3>
+            <span id="live-news-count" class="badge-ok">0 live articles</span>
+          </div>
+          <div id="live-news-grid" class="news-grid"></div>
+        </div>
+      </section>
+
+      <!-- WINDOW 9: SCAN HISTORY (LOWEST IN SIDEBAR) -->
+      <section id="history-view" class="view-panel" hidden>
+        <header class="page-header">
+          <div>
+            <h2>Recent Scan History</h2>
+            <p class="muted">Stores your last 10 URL, Email, and QR scans so you can reopen, download, or re-run any report.</p>
+          </div>
+          <button type="button" id="clear-history-btn" class="btn-secondary">Clear History</button>
+        </header>
+
+        <div class="card">
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Interactive Reader Modal for Cyber Attacks, Terms & News -->
+  <div id="detail-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div>
+          <span id="modal-badge" class="pill sev-info">Guide</span>
+          <h2 id="modal-title">Title</h2>
+        </div>
+        <button type="button" id="modal-close" class="btn-ghost" aria-label="Close reader">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

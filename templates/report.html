@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEIL Security Summary Report — {{ title }}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f4f7f6;
+      color: #1e293b;
+      line-height: 1.55;
+      padding: 2rem 1rem;
+    }
+    .report {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d9e2ec;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .brand-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.45rem; }
+    .brand-name { font-size: 1.15rem; font-weight: 800; color: #1e3a34; letter-spacing: 0.02em; }
+    .brand-tag { font-size: 0.82rem; color: #475569; }
+    h1 { font-size: 1.4rem; color: #0f172a; margin-top: 0.25rem; word-break: break-all; }
+    .meta { font-size: 0.85rem; color: #64748b; margin-top: 0.25rem; }
+    .score-box {
+      background: #f8fafc;
+      border: 1px solid #dbe4f0;
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      text-align: center;
+      min-width: 155px;
+    }
+    .score-num { font-size: 2rem; font-weight: 800; color: #0f172a; }
+    .grade-pill {
+      display: inline-block;
+      margin-top: 0.2rem;
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .box h2 { font-size: 0.95rem; color: #0f172a; margin-bottom: 0.55rem; }
+    .kv { font-size: 0.86rem; display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.22rem 0; border-bottom: 1px solid #e2e8f0; }
+    .kv span:first-child { color: #64748b; }
+    .kv span:last-child { font-weight: 600; word-break: break-all; text-align: right; }
+    .findings-title { font-size: 1.05rem; margin-bottom: 0.75rem; color: #0f172a; }
+    .finding {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #64748b;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.7rem;
+      background: #fcfdff;
+    }
+    .sev-critical { border-left-color: #e11d48; }
+    .sev-high { border-left-color: #ea580c; }
+    .sev-medium { border-left-color: #ca8a04; }
+    .sev-low { border-left-color: #0284c7; }
+    .sev-info { border-left-color: #7c3aed; }
+    .finding-head { display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 700; font-size: 0.94rem; }
+    .sev-tag { text-transform: uppercase; font-size: 0.74rem; color: #475569; }
+    .finding p { font-size: 0.86rem; margin-top: 0.3rem; color: #475569; }
+    .footer {
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .motto { font-weight: 700; letter-spacing: 0.06em; color: #334155; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .report { box-shadow: none; border: none; padding: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <article class="report">
+    <header class="header">
+      <div>
+        <div class="brand-row">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#162033"/>
+            <path d="M10 12L20 30L30 12" stroke="#6EE7B7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 14L20 24L26 14" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+            <circle cx="20" cy="12" r="2.2" fill="#A5B4FC"/>
+          </svg>
+          <div>
+            <div class="brand-name">VEIL &mdash; Look beyond the surface.</div>
+            <div class="brand-tag">Website Trust &amp; Security Intelligence</div>
+          </div>
+        </div>
+        <h1>{{ title }}</h1>
+        <p class="meta">Scan Type: {{ scan_type|upper }} &bull; Generated: {{ generated_at }}</p>
+      </div>
+      <div class="score-box">
+        <div class="score-num">{{ risk.trust_score }}/100</div>
+        <div class="grade-pill">Grade {{ risk.grade }} &mdash; {{ risk.risk_level }}</div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="box">
+        <h2>Summary Details</h2>
+        {% for label, value in summary_items %}
+        <div class="kv"><span>{{ label }}</span><span>{{ value }}</span></div>
+        {% endfor %}
+      </div>
+
+      <div class="box">
+        <h2>Severity Breakdown</h2>
+        <div class="kv"><span>Critical</span><span>{{ risk.severity_counts.critical }}</span></div>
+        <div class="kv"><span>High</span><span>{{ risk.severity_counts.high }}</span></div>
+        <div class="kv"><span>Medium</span><span>{{ risk.severity_counts.medium }}</span></div>
+        <div class="kv"><span>Low</span><span>{{ risk.severity_counts.low }}</span></div>
+        <div class="kv"><span>Info</span><span>{{ risk.severity_counts.info }}</span></div>
+        <div class="kv"><span>Passed Checks</span><span>{{ risk.passed_checks }}</span></div>
+      </div>
+
+      {% if risk.pillar_scores %}
+      <div class="box">
+        <h2>Security Pillars</h2>
+        <div class="kv"><span>Transport &amp; TLS</span><span>{{ risk.pillar_scores.transport }}/100</span></div>
+        <div class="kv"><span>HTTP Headers</span><span>{{ risk.pillar_scores.headers }}/100</span></div>
+        <div class="kv"><span>Cookie Hygiene</span><span>{{ risk.pillar_scores.cookies }}/100</span></div>
+        <div class="kv"><span>URL &amp; Content</span><span>{{ risk.pillar_scores.content }}/100</span></div>
+      </div>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2 class="findings-title">Findings &amp; Remediation ({{ risk.total_findings }})</h2>
+      {% if risk.findings %}
+        {% for item in risk.findings %}
+        <div class="finding sev-{{ item.severity }}">
+          <div class="finding-head">
+            <span>[{{ item.category }}] {{ item.title }}</span>
+            <span class="sev-tag">{{ item.severity }}</span>
+          </div>
+          <p><strong>Evidence:</strong> {{ item.evidence }}</p>
+          <p><strong>Remediation:</strong> {{ item.remediation }}</p>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="meta">No security issues flagged by the current ruleset.</p>
+      {% endif %}
+    </section>
+
+    <footer class="footer">
+      <span class="motto">UNDERSTAND WHAT LIES BENEATH.</span>
+      <span>VEIL Passive Security Summary &bull; Print &rarr; Save as PDF supported</span>
+    </footer>
+  </article>
+</body>
+</html>
