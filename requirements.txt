@@ -5,3 +5,4 @@ pillow>=10.0.0
 zxing-cpp>=2.2.0
 qrcode>=7.4.0
 pypdf>=5.0.0
+gunicorn>=23.0.0
